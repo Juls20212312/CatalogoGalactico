@@ -3,11 +3,12 @@ using CatalogoGalactico.Dtos;
 using CatalogoGalactico.Models;
 using CatalogoGalactico.Services;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.AspNetCore.Authorization;
 namespace CatalogoGalactico.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class PersonajesController : ControllerBase
 {
     private readonly IPersonajeService _service;

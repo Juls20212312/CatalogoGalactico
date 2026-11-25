@@ -2,11 +2,12 @@
 using CatalogoGalactico.Dtos;
 using CatalogoGalactico.Services;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.AspNetCore.Authorization;
 namespace CatalogoGalactico.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CartasController : ControllerBase
 {
     private readonly ICardService _service;

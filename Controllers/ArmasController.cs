@@ -1,11 +1,12 @@
 using CatalogoGalactico.Dtos;
 using CatalogoGalactico.Services;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.AspNetCore.Authorization;
 namespace CatalogoGalactico.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ArmasController : ControllerBase
 {
     private readonly IArmaService _armaService;
