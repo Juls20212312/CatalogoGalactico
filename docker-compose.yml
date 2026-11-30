@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: catalogo_galactico
+      MYSQL_USER: catalogo_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Falta MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+  api:
+    build: .
+    image: catalogogalactico:1.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=catalogo_galactico;User=catalogo_user;Password=${MYSQL_PASSWORD}"
+      Database__AutoMigrate: "true"
+      MySql__Version: "8.4.0"
+      Jwt__Clave: ${Jwt__Clave:?Falta Jwt__Clave}
+      Encryption__Key: ${Encryption__Key:?Falta Encryption__Key}
+      Admin__Email: ${Admin__Email:?Falta Admin__Email}
+      Admin__Password: ${Admin__Password:?Falta Admin__Password}
+      Cors__Origenes__0: ${Cors__Origenes__0:?Falta Cors__Origenes__0}
+    volumes:
+      - api_logs:/app/logs
+volumes:
+  mysql_data:
+  api_logs:

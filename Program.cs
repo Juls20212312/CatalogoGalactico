@@ -135,6 +135,7 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
+builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ManejadorGlobalExcepciones>();
 
@@ -165,6 +166,14 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     foreach (var red in redes) options.KnownIPNetworks.Add(IPNetwork.Parse(red));
 });
 var app = builder.Build();
+
+// En Compose se aplican las migraciones al iniciar, después de que MySQL esté listo.
+if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 // Se configura desde secretos o variables de entorno. Nunca se guarda una contraseña en Git.
 var adminEmail = app.Configuration["Admin:Email"]?.Trim();
@@ -213,5 +222,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health").AllowAnonymous().DisableRateLimiting();
 
 app.Run();
