@@ -74,3 +74,5 @@ ChatGPT fue una herramienta de apoyo durante el desarrollo, pero sus respuestas 
 Por eso fue necesario revisar los archivos, comparar las sugerencias con las instrucciones del docente y corregir los problemas encontrados.
 
 El proceso me permitió practicar el uso de controladores, servicios, DTOs, relaciones entre entidades, migraciones, validaciones y protección de datos en una Web API.
+## EC4 — apoyo adicional
+Se utilizó ChatGPT para comparar el código del docente con el proyecto, identificar riesgos y proponer modificaciones por partes. La revisión, ejecución y comprobación de cada cambio y las evidencias del informe deben realizarse localmente.
