@@ -70,7 +70,8 @@ public class AuthService : IAuthService
         {
             Token = token,
             Expira = expira,
-            Nombre = usuario.Nombre
+            Nombre = usuario.Nombre,
+            Rol = usuario.Rol
         };
     }
 }

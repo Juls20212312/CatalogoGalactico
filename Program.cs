@@ -10,12 +10,11 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
+using IPNetwork = System.Net.IPNetwork;
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((contexto, configuracion) =>
     configuracion
@@ -27,7 +26,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
         connectionString,
-        new MySqlServerVersion(new Version(26, 10, 0))
+        new MySqlServerVersion(Version.Parse(builder.Configuration["MySql:Version"] ?? "8.4.0"))
     ));
 
 builder.Services.AddControllers()
@@ -96,6 +95,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 var jwtClave = builder.Configuration["Jwt:Clave"]
     ?? throw new InvalidOperationException("Falta Jwt:Clave");
+if (Encoding.UTF8.GetByteCount(jwtClave) < 32)
+    throw new InvalidOperationException("Jwt:Clave debe tener al menos 32 bytes.");
 
 builder.Services.AddAuthentication(options =>
 {
@@ -134,8 +135,57 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", contexto =>
+    {
+        var cliente = contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocido";
+        return RateLimitPartition.GetFixedWindowLimiter(cliente, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
+    });
+});
+
+var origenes = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddPolicy("Catalogo", politica => politica
+    .WithOrigins(origenes).AllowAnyHeader().AllowAnyMethod()
+    .WithExposedHeaders("X-Correlation-Id")));
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    var redes = builder.Configuration.GetSection("ProxyConfiable:Redes").Get<string[]>() ?? [];
+    foreach (var red in redes) options.KnownIPNetworks.Add(IPNetwork.Parse(red));
+});
 var app = builder.Build();
 
+// Se configura desde secretos o variables de entorno. Nunca se guarda una contraseña en Git.
+var adminEmail = app.Configuration["Admin:Email"]?.Trim();
+var adminPassword = app.Configuration["Admin:Password"];
+if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (!await db.Usuarios.AnyAsync(u => u.Rol == "Administrador"))
+    {
+        if (await db.Usuarios.AnyAsync(u => u.Email == adminEmail))
+            throw new InvalidOperationException("Admin:Email ya existe como usuario. Elija otro correo o revise el rol en la base de datos.");
+        if (adminPassword.Length < 8) throw new InvalidOperationException("La contraseña inicial requiere 8 caracteres o más.");
+        var admin = new Usuario { Nombre = "Administrador", Email = adminEmail, Rol = "Administrador" };
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>();
+        admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
+        db.Usuarios.Add(admin);
+        await db.SaveChangesAsync();
+        app.Logger.LogInformation("Se creó el administrador inicial");
+    }
+}
+
+app.UseForwardedHeaders();
 app.UseMiddleware<ContextoPeticionMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -149,9 +199,12 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+if (!string.IsNullOrEmpty(app.Configuration["https_port"]))
+    app.UseHttpsRedirection();
 
 app.UseRouting();
+app.UseCors("Catalogo");
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

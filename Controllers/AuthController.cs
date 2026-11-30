@@ -17,6 +17,7 @@ public class AuthController : ControllerBase
     }
 
     [AllowAnonymous]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("login")]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginDto dto)
     {
@@ -40,7 +41,8 @@ public class AuthController : ControllerBase
         return Ok(new
         {
             Id = User.FindFirst("sub")?.Value,
-            Nombre = User.FindFirst("name")?.Value
+            Nombre = User.FindFirst("name")?.Value,
+            Rol = User.FindFirst("role")?.Value
         });
     }
 }
