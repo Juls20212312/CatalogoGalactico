@@ -86,6 +86,7 @@ builder.Services.AddOpenApi(options =>
 
 builder.Services.AddScoped<IPersonajeService, PersonajeService>();
 builder.Services.AddScoped<ICardService, CardService>();
+builder.Services.AddScoped<IMisionService, MisionService>();
 builder.Services.AddScoped<IEventoService, EventoService>();
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
@@ -127,6 +128,7 @@ builder.Services.AddAuthentication(options =>
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero,
 
+            RoleClaimType = "role",
             NameClaimType = "name"
         };
 });

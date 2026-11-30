@@ -17,5 +17,5 @@ public class PersonajeDto
     public EstadoPersonaje Estado { get; set; }
 
     public bool FuerzaSensitivo { get; set; }
-    public string UbicacionSecreta { get; set; } = string.Empty;
+
 }

@@ -58,6 +58,7 @@ public class CartasController : ControllerBase
         return Ok(carta);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<ActionResult<CardPersonajeDto>> Crear(
         [FromBody] CardPersonajeCrearDto dto)
@@ -94,6 +95,7 @@ public class CartasController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(
         int id,
@@ -129,6 +131,7 @@ public class CartasController : ControllerBase
         };
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)
     {

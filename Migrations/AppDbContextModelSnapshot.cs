@@ -216,6 +216,34 @@ namespace CatalogoGalactico.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CatalogoGalactico.Models.Mision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Misiones");
+                });
+
             modelBuilder.Entity("CatalogoGalactico.Models.ParticipacionEvento", b =>
                 {
                     b.Property<int>("EventoId")
@@ -426,6 +454,13 @@ namespace CatalogoGalactico.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasDefaultValue("Usuario");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -466,6 +501,15 @@ namespace CatalogoGalactico.Migrations
                         .WithMany()
                         .HasForeignKey("GanadorId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("CatalogoGalactico.Models.Mision", b =>
+                {
+                    b.HasOne("CatalogoGalactico.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CatalogoGalactico.Models.ParticipacionEvento", b =>

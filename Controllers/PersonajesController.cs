@@ -105,6 +105,7 @@ public async Task<IActionResult> ObtenerPoder(int id)
         return Ok(eventos);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<ActionResult<PersonajeDto>> Crear(
         [FromBody] PersonajeCrearDto dto)
@@ -118,6 +119,7 @@ public async Task<IActionResult> ObtenerPoder(int id)
         );
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(
         int id,
@@ -146,6 +148,7 @@ public async Task<IActionResult> ObtenerPoder(int id)
         };
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)
     {
@@ -175,5 +178,13 @@ public async Task<IActionResult> ObtenerPoder(int id)
             }),
             _ => BadRequest()
         };
+    }
+
+    [Authorize(Roles = "Administrador")]
+    [HttpGet("{id:int}/ubicacion-secreta")]
+    public async Task<IActionResult> ObtenerUbicacionSecreta(int id)
+    {
+        var ubicacion = await _service.ObtenerUbicacionSecretaAsync(id);
+        return ubicacion == null ? NotFound() : Ok(new { UbicacionSecreta = ubicacion });
     }
 }

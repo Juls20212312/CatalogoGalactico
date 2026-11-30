@@ -41,6 +41,7 @@ public class EventosController : ControllerBase
         return Ok(evento);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<ActionResult<EventoDto>> Crear(
         [FromBody] EventoCrearDto dto)
@@ -62,6 +63,7 @@ public class EventosController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(
         int id,
@@ -88,6 +90,7 @@ public class EventosController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)
     {
@@ -133,6 +136,7 @@ public async Task<IActionResult> ObtenerMvp(int id)
 }
 
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost("{id:int}/simular")]
     
 

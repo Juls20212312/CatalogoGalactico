@@ -36,7 +36,8 @@ public class TokenService : ITokenService
             {
                 new Claim("sub", usuario.Id.ToString()),
                 new Claim("email", usuario.Email),
-                new Claim("name", usuario.Nombre)
+                new Claim("name", usuario.Nombre),
+                new Claim("role", usuario.Rol)
             }),
 
             Expires = expira,

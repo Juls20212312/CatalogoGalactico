@@ -40,6 +40,7 @@ public class ArmasController : ControllerBase
         return Ok(arma);
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<ActionResult<ArmaDto>> Crear(ArmaCrearDto dto)
     {
@@ -52,6 +53,7 @@ public class ArmasController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpPut("{id:int}")]
     
 public async Task<IActionResult> Actualizar(
@@ -81,6 +83,7 @@ public async Task<IActionResult> Actualizar(
 }
 
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{id:int}")]
     
 public async Task<IActionResult> Eliminar(int id)
@@ -108,6 +111,7 @@ public async Task<IActionResult> Eliminar(int id)
 }
 
 
+    [Authorize(Roles = "Administrador")]
     [HttpPost("{armaId:int}/asignar/{personajeId:int}")]
     public async Task<IActionResult> Asignar(
         int armaId,
@@ -138,6 +142,7 @@ public async Task<IActionResult> Eliminar(int id)
         };
     }
 
+    [Authorize(Roles = "Administrador")]
     [HttpDelete("{armaId:int}/asignar/{personajeId:int}")]
     public async Task<IActionResult> Desasignar(
         int armaId,
@@ -181,6 +186,7 @@ public async Task<ActionResult<List<ArmaDto>>> ObtenerArmasDePersonaje(int perso
     return Ok(armas);
 }
 
+[Authorize(Roles = "Administrador")]
 [HttpPost("/api/personajes/{personajeId:int}/armas")]
 public Task<IActionResult> AsignarDesdePersonaje(
     int personajeId,
@@ -189,6 +195,7 @@ public Task<IActionResult> AsignarDesdePersonaje(
     return Asignar(dto.ArmaId, personajeId);
 }
 
+[Authorize(Roles = "Administrador")]
 [HttpDelete("/api/personajes/{personajeId:int}/armas/{armaId:int}")]
 public Task<IActionResult> DesasignarDesdePersonaje(
     int personajeId,

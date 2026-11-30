@@ -270,10 +270,13 @@ public async Task<(bool ExistePersonaje, object? Poder)>
         Faccion = personaje.Faccion,
         Afiliacion = personaje.Afiliacion,
         Estado = personaje.Estado,
-        FuerzaSensitivo = personaje.FuerzaSensitivo,
-        UbicacionSecreta = _proteccionService.Descifrar(
-            personaje.UbicacionSecretaCifrada
-        )
+        FuerzaSensitivo = personaje.FuerzaSensitivo
     };
 }
+
+    public async Task<string?> ObtenerUbicacionSecretaAsync(int id)
+    {
+        var personaje = await _db.Personajes.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        return personaje == null ? null : _proteccionService.Descifrar(personaje.UbicacionSecretaCifrada);
+    }
 }

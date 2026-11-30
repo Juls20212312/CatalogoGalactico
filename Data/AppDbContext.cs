@@ -22,6 +22,7 @@ public class AppDbContext : DbContext
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
     public DbSet<Arma> Armas => Set<Arma>();
+    public DbSet<Mision> Misiones => Set<Mision>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -111,6 +112,14 @@ public class AppDbContext : DbContext
             e.HasIndex(p => p.PersonajeId);
         });
 
+        modelBuilder.Entity<Mision>(e =>
+        {
+            e.Property(m => m.Nombre).IsRequired().HasMaxLength(100);
+            e.Property(m => m.Descripcion).IsRequired().HasMaxLength(500);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(m => m.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<Usuario>(e =>
         {
             e.Property(u => u.Nombre)
@@ -123,6 +132,8 @@ public class AppDbContext : DbContext
 
             e.HasIndex(u => u.Email)
                 .IsUnique();
+
+            e.Property(u => u.Rol).IsRequired().HasMaxLength(30).HasDefaultValue("Usuario");
 
             e.Property(u => u.PasswordHash)
                 .IsRequired()

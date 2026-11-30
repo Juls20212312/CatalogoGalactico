@@ -40,4 +40,5 @@ public interface IPersonajeService
 
     Task<List<object>> ObtenerRankingPorPoderAsync();
     Task<(bool ExistePersonaje, object? Poder)> ObtenerPoderAsync(int id);
+    Task<string?> ObtenerUbicacionSecretaAsync(int id);
 }
