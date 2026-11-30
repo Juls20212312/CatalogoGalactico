@@ -135,6 +135,8 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ManejadorGlobalExcepciones>();
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -187,6 +189,7 @@ if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPa
 
 app.UseForwardedHeaders();
 app.UseMiddleware<ContextoPeticionMiddleware>();
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

@@ -24,7 +24,12 @@ public class ContextoPeticionMiddleware
     {
         var correlationId = Guid.NewGuid().ToString("N")[..8];
 
-        contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
+        contexto.Items["CorrelationId"] = correlationId;
+        contexto.Response.OnStarting(() =>
+        {
+            contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
+            return Task.CompletedTask;
+        });
 
         var ip = contexto.Connection.RemoteIpAddress?.ToString()
             ?? "desconocido";
@@ -61,7 +66,8 @@ public class ContextoPeticionMiddleware
                 var usuario = contexto.User.FindFirst("sub")?.Value
                     ?? "anonimo";
 
-                _logger.LogInformation(
+                _logger.Log(
+                    contexto.Response.StatusCode == 403 ? LogLevel.Warning : LogLevel.Information,
                     "{Metodo} {Ruta} respondió {Estado} en {DuracionMs} ms (usuario {UsuarioId})",
                     contexto.Request.Method,
                     contexto.Request.Path.Value,
